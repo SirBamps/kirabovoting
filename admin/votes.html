@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  	<meta charset="utf-8">
+  	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  	<title>Votes - Voting System</title>
+  	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  	<link rel="stylesheet" href="../bower_components/bootstrap/dist/css/bootstrap.min.css">
+  	<link rel="stylesheet" href="../bower_components/font-awesome/css/font-awesome.min.css">
+  	<link rel="stylesheet" href="../bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
+  	<link rel="stylesheet" href="../dist/css/AdminLTE.min.css">
+  	<link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+  <header class="main-header" id="navbar"></header>
+  <aside class="main-sidebar" id="sidebar"></aside>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <h1>Votes</h1>
+      <ol class="breadcrumb">
+        <li><a href="home.html"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Votes</li>
+      </ol>
+    </section>
+
+    <section class="content">
+      <div id="alertContainer"></div>
+
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header with-border">
+              <button class="btn btn-danger btn-sm btn-flat" onclick="resetVotes()">
+                <i class="fa fa-refresh"></i> Reset Votes
+              </button>
+            </div>
+            <div class="box-body">
+              <table id="votesTable" class="table table-bordered">
+                <thead>
+                  <th>Position</th>
+                  <th>Candidate</th>
+                  <th>Voter ID</th>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-xs-12">
+          <h3>Vote Tally by Position</h3>
+        </div>
+      </div>
+
+      <div id="tally-container"></div>
+
+    </section>
+  </div>
+
+  <footer class="main-footer"><strong>Voting System</strong></footer>
+</div>
+
+<script src="../bower_components/jquery/dist/jquery.min.js"></script>
+<script src="../bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="../bower_components/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="../bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
+<script src="../dist/js/adminlte.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/admin-utils.js"></script>
+
+<script>
+document.getElementById('navbar').innerHTML = getNavbarHTML();
+document.getElementById('sidebar').innerHTML = getSidebarHTML('votes');
+initializeAdminInfo();
+
+function loadVotes() {
+    const votes = storage.getVotes();
+    const candidates = storage.getCandidates();
+    const positions = storage.getPositions();
+    const tbody = document.querySelector('#votesTable tbody');
+    tbody.innerHTML = '';
+    
+    votes.forEach(vote => {
+        const candidate = candidates.find(c => c.id === vote.candidate_id);
+        const position = candidate ? positions.find(p => p.id === candidate.position_id) : null;
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${position ? position.description : 'N/A'}</td>
+            <td>${candidate ? candidate.firstname + ' ' + candidate.lastname : 'N/A'}</td>
+            <td>${vote.voters_id}</td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    if ($.fn.DataTable.isDataTable('#votesTable')) {
+        $('#votesTable').DataTable().destroy();
+    }
+    $('#votesTable').DataTable();
+    
+    loadTally();
+}
+
+function loadTally() {
+    const positions = storage.getPositions();
+    const container = document.getElementById('tally-container');
+    container.innerHTML = '';
+    
+    positions.forEach(position => {
+        const candidates = storage.getCandidatesByPosition(position.id);
+        
+        const box = document.createElement('div');
+        box.className = 'col-sm-6';
+        box.innerHTML = `
+            <div class="box box-solid">
+                <div class="box-header with-border">
+                    <h4 class="box-title"><b>${position.description}</b></h4>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <th>Candidate</th>
+                            <th>Votes</th>
+                        </thead>
+                        <tbody id="tally-${position.id}"></tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        container.appendChild(box);
+        
+        const tallyBody = document.getElementById('tally-' + position.id);
+        candidates.forEach(candidate => {
+            const voteCount = storage.getVotesByCandidate(candidate.id).length;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${candidate.firstname} ${candidate.lastname}</td>
+                <td><strong>${voteCount}</strong></td>
+            `;
+            tallyBody.appendChild(row);
+        });
+    });
+}
+
+function resetVotes() {
+    if (confirm('Are you sure you want to reset all votes? This action cannot be undone.')) {
+        storage.resetVotes();
+        loadVotes();
+        showSuccess('All votes have been reset');
+    }
+}
+
+loadVotes();
+</script>
+
+</body>
+</html>

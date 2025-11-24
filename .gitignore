@@ -1,0 +1,38 @@
+# PHP files (converted to HTML)
+*.php
+
+# Database
+database/
+*.sql
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.old
+
+# Node modules (if any)
+node_modules/
+
+# Environment files
+.env
+.env.local
+
+# Build files (if any)
+build/
+dist/js/*.map
+dist/css/*.map

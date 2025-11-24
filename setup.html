@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Setup - Voting System</title>
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="dist/css/AdminLTE.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .setup-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 600px;
+            margin: 20px;
+        }
+        .btn-setup {
+            margin: 10px 5px;
+        }
+        .feature-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .feature-list li {
+            padding: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="setup-box">
+    <div class="text-center">
+        <h1><i class="fa fa-check-square-o"></i> Voting System</h1>
+        <p class="lead">Pure Frontend Demo - No Backend Required!</p>
+    </div>
+    
+    <hr>
+    
+    <div class="feature-list">
+        <h4><strong>Features:</strong></h4>
+        <ul>
+            <li><i class="fa fa-check text-success"></i> Admin Dashboard with Statistics</li>
+            <li><i class="fa fa-check text-success"></i> Manage Positions, Candidates & Voters</li>
+            <li><i class="fa fa-check text-success"></i> Interactive Voter Ballot System</li>
+            <li><i class="fa fa-check text-success"></i> Real-time Vote Tallying with Charts</li>
+            <li><i class="fa fa-check text-success"></i> LocalStorage Data Persistence</li>
+            <li><i class="fa fa-check text-success"></i> Mobile Responsive Design</li>
+        </ul>
+    </div>
+    
+    <div class="alert alert-info">
+        <h4><i class="fa fa-info-circle"></i> Quick Start</h4>
+        <p>You can start with demo data or create your own from scratch.</p>
+    </div>
+    
+    <div class="text-center">
+        <button class="btn btn-primary btn-lg btn-setup" onclick="initializeDemo()">
+            <i class="fa fa-database"></i> Initialize with Demo Data
+        </button>
+        <br>
+        <button class="btn btn-success btn-lg btn-setup" onclick="goToAdmin()">
+            <i class="fa fa-user"></i> Go to Admin Panel
+        </button>
+        <br>
+        <button class="btn btn-info btn-lg btn-setup" onclick="goToVoter()">
+            <i class="fa fa-users"></i> Go to Voter Login
+        </button>
+    </div>
+    
+    <hr>
+    
+    <div class="alert alert-warning">
+        <h4><i class="fa fa-key"></i> Default Credentials</h4>
+        <p><strong>Admin:</strong> username: <code>codeprojects</code> | password: <code>password</code></p>
+        <p><strong>Demo Voters:</strong> IDs: <code>VTR000001</code> to <code>VTR000010</code> | password: <code>voter123</code></p>
+    </div>
+    
+    <div class="text-center">
+        <a href="README.md" target="_blank" class="btn btn-link">
+            <i class="fa fa-book"></i> Read Documentation
+        </a>
+    </div>
+</div>
+
+<script src="bower_components/jquery/dist/jquery.min.js"></script>
+<script src="bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="js/storage.js"></script>
+
+<script>
+function initializeDemo() {
+    // Load demo data script
+    const script = document.createElement('script');
+    script.src = 'js/demo-data.js';
+    document.body.appendChild(script);
+}
+
+function goToAdmin() {
+    window.location.href = 'admin/index.html';
+}
+
+function goToVoter() {
+    window.location.href = 'index.html';
+}
+
+// Check if system is already initialized
+if (localStorage.getItem('votesystem_initialized')) {
+    const choice = confirm('System is already initialized.\n\nClick OK to go to Admin Panel\nClick Cancel to go to Voter Login');
+    if (choice) {
+        goToAdmin();
+    } else {
+        goToVoter();
+    }
+}
+</script>
+
+</body>
+</html>
