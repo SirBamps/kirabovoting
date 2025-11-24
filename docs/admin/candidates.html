@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+  	<meta charset="utf-8">
+  	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  	<title>Candidates - Voting System</title>
+  	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  	<link rel="stylesheet" href="../bower_components/bootstrap/dist/css/bootstrap.min.css">
+  	<link rel="stylesheet" href="../bower_components/font-awesome/css/font-awesome.min.css">
+  	<link rel="stylesheet" href="../bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
+  	<link rel="stylesheet" href="../dist/css/AdminLTE.min.css">
+  	<link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+  <header class="main-header" id="navbar"></header>
+  <aside class="main-sidebar" id="sidebar"></aside>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <h1>Candidates</h1>
+      <ol class="breadcrumb">
+        <li><a href="home.html"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Candidates</li>
+      </ol>
+    </section>
+
+    <section class="content">
+      <div id="alertContainer"></div>
+
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header with-border">
+              <button class="btn btn-primary btn-sm btn-flat" data-toggle="modal" data-target="#addModal">
+                <i class="fa fa-plus"></i> New
+              </button>
+            </div>
+            <div class="box-body">
+              <table id="candidatesTable" class="table table-bordered">
+                <thead>
+                  <th>Position</th>
+                  <th>First Name</th>
+                  <th>Last Name</th>
+                  <th>Platform</th>
+                  <th>Tools</th>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer"><strong>Voting System</strong></footer>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Add Candidate</h4>
+      </div>
+      <div class="modal-body">
+        <form id="addForm">
+          <div class="form-group">
+            <label>Position</label>
+            <select class="form-control" name="position_id" required id="add_position"></select>
+          </div>
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" class="form-control" name="firstname" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" class="form-control" name="lastname" required>
+          </div>
+          <div class="form-group">
+            <label>Platform</label>
+            <textarea class="form-control" name="platform" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="addCandidate()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Candidate</h4>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input type="hidden" id="edit_id">
+          <div class="form-group">
+            <label>Position</label>
+            <select class="form-control" id="edit_position_id" required></select>
+          </div>
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" class="form-control" id="edit_firstname" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" class="form-control" id="edit_lastname" required>
+          </div>
+          <div class="form-group">
+            <label>Platform</label>
+            <textarea class="form-control" id="edit_platform" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="updateCandidate()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Delete Candidate</h4>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong id="delete_name"></strong>?</p>
+        <input type="hidden" id="delete_id">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" onclick="deleteCandidate()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../bower_components/jquery/dist/jquery.min.js"></script>
+<script src="../bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="../bower_components/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="../bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
+<script src="../dist/js/adminlte.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/admin-utils.js"></script>
+
+<script>
+document.getElementById('navbar').innerHTML = getNavbarHTML();
+document.getElementById('sidebar').innerHTML = getSidebarHTML('candidates');
+initializeAdminInfo();
+
+function loadPositionOptions() {
+    const positions = storage.getPositions();
+    const addSelect = document.getElementById('add_position');
+    const editSelect = document.getElementById('edit_position_id');
+    
+    [addSelect, editSelect].forEach(select => {
+        select.innerHTML = '<option value="">Select Position</option>';
+        positions.forEach(pos => {
+            select.innerHTML += `<option value="${pos.id}">${pos.description}</option>`;
+        });
+    });
+}
+
+function loadCandidates() {
+    const candidates = storage.getCandidates();
+    const positions = storage.getPositions();
+    const tbody = document.querySelector('#candidatesTable tbody');
+    tbody.innerHTML = '';
+    
+    candidates.forEach(candidate => {
+        const position = positions.find(p => p.id === candidate.position_id);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${position ? position.description : 'N/A'}</td>
+            <td>${candidate.firstname}</td>
+            <td>${candidate.lastname}</td>
+            <td>${candidate.platform || ''}</td>
+            <td>
+                <button class="btn btn-success btn-sm btn-flat" onclick="editCandidateModal(${candidate.id})">
+                    <i class="fa fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-danger btn-sm btn-flat" onclick="deleteCandidateModal(${candidate.id})">
+                    <i class="fa fa-trash"></i> Delete
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    if ($.fn.DataTable.isDataTable('#candidatesTable')) {
+        $('#candidatesTable').DataTable().destroy();
+    }
+    $('#candidatesTable').DataTable();
+}
+
+function addCandidate() {
+    const form = document.getElementById('addForm');
+    const formData = new FormData(form);
+    
+    const candidate = {
+        position_id: parseInt(formData.get('position_id')),
+        firstname: formData.get('firstname'),
+        lastname: formData.get('lastname'),
+        platform: formData.get('platform') || ''
+    };
+    
+    storage.addCandidate(candidate);
+    $('#addModal').modal('hide');
+    form.reset();
+    loadCandidates();
+    showSuccess('Candidate added successfully');
+}
+
+function editCandidateModal(id) {
+    const candidate = storage.getCandidateById(id);
+    document.getElementById('edit_id').value = candidate.id;
+    document.getElementById('edit_position_id').value = candidate.position_id;
+    document.getElementById('edit_firstname').value = candidate.firstname;
+    document.getElementById('edit_lastname').value = candidate.lastname;
+    document.getElementById('edit_platform').value = candidate.platform || '';
+    $('#editModal').modal('show');
+}
+
+function updateCandidate() {
+    const id = document.getElementById('edit_id').value;
+    const updatedData = {
+        position_id: parseInt(document.getElementById('edit_position_id').value),
+        firstname: document.getElementById('edit_firstname').value,
+        lastname: document.getElementById('edit_lastname').value,
+        platform: document.getElementById('edit_platform').value
+    };
+    
+    storage.updateCandidate(id, updatedData);
+    $('#editModal').modal('hide');
+    loadCandidates();
+    showSuccess('Candidate updated successfully');
+}
+
+function deleteCandidateModal(id) {
+    const candidate = storage.getCandidateById(id);
+    document.getElementById('delete_id').value = candidate.id;
+    document.getElementById('delete_name').textContent = candidate.firstname + ' ' + candidate.lastname;
+    $('#deleteModal').modal('show');
+}
+
+function deleteCandidate() {
+    const id = document.getElementById('delete_id').value;
+    storage.deleteCandidate(id);
+    $('#deleteModal').modal('hide');
+    loadCandidates();
+    showSuccess('Candidate deleted successfully');
+}
+
+loadPositionOptions();
+loadCandidates();
+</script>
+
+</body>
+</html>

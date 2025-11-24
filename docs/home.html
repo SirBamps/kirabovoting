@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+  	<meta charset="utf-8">
+  	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  	<title>Voting Ballot - Voting System</title>
+  	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  	<link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.min.css">
+  	<link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
+  	<link rel="stylesheet" href="plugins/iCheck/all.css">
+  	<link rel="stylesheet" href="dist/css/AdminLTE.min.css">
+  	<link rel="stylesheet" href="dist/css/skins/_all-skins.min.css">
+  	<style>
+  		.title { font-size: 50px; }
+  		.mt20 { margin-top: 20px; }
+  		#candidate_list { margin-top: 20px; }
+  		#candidate_list ul { list-style-type: none; }
+  		#candidate_list ul li { margin: 0 30px 30px 0; vertical-align: top; }
+  	</style>
+</head>
+<body class="hold-transition skin-blue layout-top-nav">
+<div class="wrapper">
+
+	<header class="main-header">
+		<nav class="navbar navbar-static-top">
+			<div class="container">
+				<div class="navbar-header">
+					<span class="navbar-brand"><b>Voting System</b></span>
+				</div>
+				<div class="navbar-custom-menu">
+					<ul class="nav navbar-nav">
+						<li><a href="#" id="voter-name"></a></li>
+						<li><a href="#" onclick="logoutVoter()">LOGOUT</a></li>
+					</ul>
+				</div>
+			</div>
+		</nav>
+	</header>
+	 
+	<div class="content-wrapper">
+		<div class="container">
+			<section class="content">
+				<h1 class="page-header text-center title"><b id="election-title">VOTING SYSTEM</b></h1>
+				<div class="row">
+					<div class="col-sm-10 col-sm-offset-1">
+						<div id="alertContainer"></div>
+
+						<div id="already-voted" style="display:none;">
+							<div class="text-center">
+								<h3>You have already voted for this election.</h3>
+								<button class="btn btn-flat btn-primary btn-lg" onclick="viewBallot()">View Ballot</button>
+							</div>
+						</div>
+
+						<div id="ballot-form-container">
+							<form id="ballotForm">
+								<div id="positions-container"></div>
+								<div class="text-center">
+									<button type="button" class="btn btn-success btn-lg" onclick="previewBallot()">
+										<i class="fa fa-eye"></i> Preview
+									</button>
+								</div>
+							</form>
+						</div>
+
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<footer class="main-footer">
+		<div class="container">
+			<strong>Voting System</strong>
+		</div>
+	</footer>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title"><b>Preview Ballot</b></h4>
+			</div>
+			<div class="modal-body">
+				<div id="preview-content"></div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-success" onclick="submitBallot()">Submit Ballot</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- View Ballot Modal -->
+<div class="modal fade" id="viewModal">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title"><b>My Ballot</b></h4>
+			</div>
+			<div class="modal-body">
+				<div id="view-content"></div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="bower_components/jquery/dist/jquery.min.js"></script>
+<script src="bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="plugins/iCheck/icheck.min.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/session.js"></script>
+
+<script>
+// Check if voter is logged in
+if (!session.isVoter()) {
+    window.location.href = 'index.html';
+}
+
+const voter = session.getCurrentUser();
+document.getElementById('voter-name').textContent = voter.firstname + ' ' + voter.lastname;
+
+// Load config
+const config = storage.getConfig();
+document.getElementById('election-title').textContent = config.title || 'VOTING SYSTEM';
+
+// Check if already voted
+if (storage.hasVoted(voter.voters_id)) {
+    document.getElementById('already-voted').style.display = 'block';
+    document.getElementById('ballot-form-container').style.display = 'none';
+} else {
+    loadBallot();
+}
+
+function loadBallot() {
+    const positions = storage.getPositions();
+    const container = document.getElementById('positions-container');
+    container.innerHTML = '';
+    
+    positions.sort((a, b) => a.priority - b.priority).forEach(position => {
+        const candidates = storage.getCandidatesByPosition(position.id);
+        
+        const positionDiv = document.createElement('div');
+        positionDiv.className = 'row';
+        positionDiv.innerHTML = `
+            <div class="col-xs-12">
+                <div class="box box-solid" style="margin-top:20px;">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><b>${position.description}</b></h3>
+                        <p style="margin:0; color:#666;">Maximum Vote: ${position.max_vote}</p>
+                    </div>
+                    <div class="box-body">
+                        <div id="candidate_list">
+                            <ul id="candidates-${position.id}"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(positionDiv);
+        
+        const candidatesList = document.getElementById('candidates-' + position.id);
+        candidates.forEach(candidate => {
+            const li = document.createElement('li');
+            const inputType = position.max_vote > 1 ? 'checkbox' : 'radio';
+            const inputName = 'position_' + position.id;
+            li.innerHTML = `
+                <label style="cursor:pointer;">
+                    <input type="${inputType}" 
+                           name="${inputName}${position.max_vote > 1 ? '[]' : ''}" 
+                           value="${candidate.id}"
+                           class="flat-red position-${position.id}"
+                           data-max="${position.max_vote}">
+                    ${candidate.firstname} ${candidate.lastname}
+                    ${candidate.platform ? '<br><small>' + candidate.platform + '</small>' : ''}
+                </label>
+            `;
+            candidatesList.appendChild(li);
+        });
+    });
+    
+    // Initialize iCheck
+    $('.flat-red').iCheck({
+        checkboxClass: 'icheckbox_flat-blue',
+        radioClass: 'iradio_flat-blue'
+    });
+    
+    // Limit checkbox selections
+    $('.flat-red').on('ifChecked', function() {
+        const className = $(this).attr('class').match(/position-\d+/)[0];
+        const maxVote = parseInt($(this).data('max'));
+        const checked = $('.' + className + ':checked').length;
+        
+        if (checked >= maxVote) {
+            $('.' + className).not(':checked').iCheck('disable');
+        }
+    });
+    
+    $('.flat-red').on('ifUnchecked', function() {
+        const className = $(this).attr('class').match(/position-\d+/)[0];
+        $('.' + className).iCheck('enable');
+    });
+}
+
+function previewBallot() {
+    const positions = storage.getPositions();
+    const previewContent = document.getElementById('preview-content');
+    previewContent.innerHTML = '';
+    
+    let hasError = false;
+    let errorMsg = '';
+    
+    positions.forEach(position => {
+        const selected = document.querySelectorAll(`input[name="position_${position.id}"]:checked, input[name="position_${position.id}[]"]:checked`);
+        
+        if (selected.length === 0) {
+            hasError = true;
+            errorMsg += `Please select at least one candidate for ${position.description}<br>`;
+        }
+        
+        if (selected.length > 0) {
+            const div = document.createElement('div');
+            div.style.marginBottom = '20px';
+            let html = `<h4><b>${position.description}</b></h4><ul>`;
+            
+            selected.forEach(input => {
+                const candidate = storage.getCandidateById(parseInt(input.value));
+                html += `<li>${candidate.firstname} ${candidate.lastname}</li>`;
+            });
+            
+            html += '</ul>';
+            div.innerHTML = html;
+            previewContent.appendChild(div);
+        }
+    });
+    
+    if (hasError) {
+        showError(errorMsg);
+        return;
+    }
+    
+    $('#previewModal').modal('show');
+}
+
+function submitBallot() {
+    const positions = storage.getPositions();
+    
+    positions.forEach(position => {
+        const selected = document.querySelectorAll(`input[name="position_${position.id}"]:checked, input[name="position_${position.id}[]"]:checked`);
+        
+        selected.forEach(input => {
+            const vote = {
+                voters_id: voter.voters_id,
+                candidate_id: parseInt(input.value)
+            };
+            storage.addVote(vote);
+        });
+    });
+    
+    // Update voter status
+    storage.updateVoter(voter.id, { voted: true });
+    
+    $('#previewModal').modal('hide');
+    showSuccess('Ballot submitted successfully!');
+    
+    setTimeout(() => {
+        location.reload();
+    }, 2000);
+}
+
+function viewBallot() {
+    const votes = storage.getVotes().filter(v => v.voters_id === voter.voters_id);
+    const positions = storage.getPositions();
+    const viewContent = document.getElementById('view-content');
+    viewContent.innerHTML = '';
+    
+    positions.forEach(position => {
+        const positionVotes = votes.filter(v => {
+            const candidate = storage.getCandidateById(v.candidate_id);
+            return candidate && candidate.position_id === position.id;
+        });
+        
+        if (positionVotes.length > 0) {
+            const div = document.createElement('div');
+            div.style.marginBottom = '20px';
+            let html = `<h4><b>${position.description}</b></h4><ul>`;
+            
+            positionVotes.forEach(vote => {
+                const candidate = storage.getCandidateById(vote.candidate_id);
+                html += `<li>${candidate.firstname} ${candidate.lastname}</li>`;
+            });
+            
+            html += '</ul>';
+            div.innerHTML = html;
+            viewContent.appendChild(div);
+        }
+    });
+    
+    $('#viewModal').modal('show');
+}
+
+function logoutVoter() {
+    session.logout();
+    window.location.href = 'index.html';
+}
+
+function showSuccess(message) {
+    const alertHtml = `
+        <div class='alert alert-success alert-dismissible'>
+            <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>
+            <h4><i class='icon fa fa-check'></i> Success!</h4>
+            ${message}
+        </div>
+    `;
+    document.getElementById('alertContainer').innerHTML = alertHtml;
+}
+
+function showError(message) {
+    const alertHtml = `
+        <div class='alert alert-danger alert-dismissible'>
+            <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>
+            <h4><i class='icon fa fa-warning'></i> Error!</h4>
+            ${message}
+        </div>
+    `;
+    document.getElementById('alertContainer').innerHTML = alertHtml;
+}
+</script>
+
+</body>
+</html>

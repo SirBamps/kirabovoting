@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+  	<meta charset="utf-8">
+  	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  	<title>Positions - Voting System</title>
+  	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  	<link rel="stylesheet" href="../bower_components/bootstrap/dist/css/bootstrap.min.css">
+  	<link rel="stylesheet" href="../bower_components/font-awesome/css/font-awesome.min.css">
+  	<link rel="stylesheet" href="../bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
+  	<link rel="stylesheet" href="../dist/css/AdminLTE.min.css">
+  	<link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+  <header class="main-header" id="navbar"></header>
+  <aside class="main-sidebar" id="sidebar"></aside>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <h1>Positions</h1>
+      <ol class="breadcrumb">
+        <li><a href="home.html"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Positions</li>
+      </ol>
+    </section>
+
+    <section class="content">
+      <div id="alertContainer"></div>
+
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header with-border">
+              <button class="btn btn-primary btn-sm btn-flat" data-toggle="modal" data-target="#addModal">
+                <i class="fa fa-plus"></i> New
+              </button>
+            </div>
+            <div class="box-body">
+              <table id="positionsTable" class="table table-bordered">
+                <thead>
+                  <th>Description</th>
+                  <th>Maximum Vote</th>
+                  <th>Priority</th>
+                  <th>Tools</th>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    <strong>Voting System</strong>
+  </footer>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Add Position</h4>
+      </div>
+      <div class="modal-body">
+        <form id="addForm">
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" class="form-control" name="description" required>
+          </div>
+          <div class="form-group">
+            <label>Maximum Vote</label>
+            <input type="number" class="form-control" name="max_vote" value="1" required>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <input type="number" class="form-control" name="priority" value="0" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="addPosition()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Position</h4>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input type="hidden" id="edit_id">
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" class="form-control" id="edit_description" required>
+          </div>
+          <div class="form-group">
+            <label>Maximum Vote</label>
+            <input type="number" class="form-control" id="edit_max_vote" required>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <input type="number" class="form-control" id="edit_priority" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="updatePosition()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Delete Position</h4>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong id="delete_description"></strong>?</p>
+        <input type="hidden" id="delete_id">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" onclick="deletePosition()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../bower_components/jquery/dist/jquery.min.js"></script>
+<script src="../bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="../bower_components/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="../bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
+<script src="../dist/js/adminlte.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/admin-utils.js"></script>
+
+<script>
+// Initialize
+document.getElementById('navbar').innerHTML = getNavbarHTML();
+document.getElementById('sidebar').innerHTML = getSidebarHTML('positions');
+initializeAdminInfo();
+
+// Load positions
+function loadPositions() {
+    const positions = storage.getPositions();
+    const tbody = document.querySelector('#positionsTable tbody');
+    tbody.innerHTML = '';
+    
+    positions.sort((a, b) => a.priority - b.priority).forEach(position => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${position.description}</td>
+            <td>${position.max_vote}</td>
+            <td>${position.priority}</td>
+            <td>
+                <button class="btn btn-success btn-sm btn-flat" onclick="editPositionModal(${position.id})">
+                    <i class="fa fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-danger btn-sm btn-flat" onclick="deletePositionModal(${position.id})">
+                    <i class="fa fa-trash"></i> Delete
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    // Initialize DataTable
+    if ($.fn.DataTable.isDataTable('#positionsTable')) {
+        $('#positionsTable').DataTable().destroy();
+    }
+    $('#positionsTable').DataTable();
+}
+
+// Add position
+function addPosition() {
+    const form = document.getElementById('addForm');
+    const formData = new FormData(form);
+    
+    const position = {
+        description: formData.get('description'),
+        max_vote: parseInt(formData.get('max_vote')),
+        priority: parseInt(formData.get('priority'))
+    };
+    
+    storage.addPosition(position);
+    $('#addModal').modal('hide');
+    form.reset();
+    loadPositions();
+    showSuccess('Position added successfully');
+}
+
+// Edit position modal
+function editPositionModal(id) {
+    const position = storage.getPositionById(id);
+    document.getElementById('edit_id').value = position.id;
+    document.getElementById('edit_description').value = position.description;
+    document.getElementById('edit_max_vote').value = position.max_vote;
+    document.getElementById('edit_priority').value = position.priority;
+    $('#editModal').modal('show');
+}
+
+// Update position
+function updatePosition() {
+    const id = document.getElementById('edit_id').value;
+    const updatedData = {
+        description: document.getElementById('edit_description').value,
+        max_vote: parseInt(document.getElementById('edit_max_vote').value),
+        priority: parseInt(document.getElementById('edit_priority').value)
+    };
+    
+    storage.updatePosition(id, updatedData);
+    $('#editModal').modal('hide');
+    loadPositions();
+    showSuccess('Position updated successfully');
+}
+
+// Delete position modal
+function deletePositionModal(id) {
+    const position = storage.getPositionById(id);
+    document.getElementById('delete_id').value = position.id;
+    document.getElementById('delete_description').textContent = position.description;
+    $('#deleteModal').modal('show');
+}
+
+// Delete position
+function deletePosition() {
+    const id = document.getElementById('delete_id').value;
+    storage.deletePosition(id);
+    $('#deleteModal').modal('hide');
+    loadPositions();
+    showSuccess('Position deleted successfully');
+}
+
+// Initial load
+loadPositions();
+</script>
+
+</body>
+</html>

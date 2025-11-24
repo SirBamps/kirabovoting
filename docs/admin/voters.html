@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  	<meta charset="utf-8">
+  	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+  	<title>Voters - Voting System</title>
+  	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  	<link rel="stylesheet" href="../bower_components/bootstrap/dist/css/bootstrap.min.css">
+  	<link rel="stylesheet" href="../bower_components/font-awesome/css/font-awesome.min.css">
+  	<link rel="stylesheet" href="../bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
+  	<link rel="stylesheet" href="../dist/css/AdminLTE.min.css">
+  	<link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+  <header class="main-header" id="navbar"></header>
+  <aside class="main-sidebar" id="sidebar"></aside>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <h1>Voters</h1>
+      <ol class="breadcrumb">
+        <li><a href="home.html"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Voters</li>
+      </ol>
+    </section>
+
+    <section class="content">
+      <div id="alertContainer"></div>
+
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header with-border">
+              <button class="btn btn-primary btn-sm btn-flat" data-toggle="modal" data-target="#addModal">
+                <i class="fa fa-plus"></i> New
+              </button>
+            </div>
+            <div class="box-body">
+              <table id="votersTable" class="table table-bordered">
+                <thead>
+                  <th>Voter's ID</th>
+                  <th>First Name</th>
+                  <th>Last Name</th>
+                  <th>Password</th>
+                  <th>Tools</th>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer"><strong>Voting System</strong></footer>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Add Voter</h4>
+      </div>
+      <div class="modal-body">
+        <form id="addForm">
+          <div class="form-group">
+            <label>Voter's ID</label>
+            <input type="text" class="form-control" id="add_voters_id" readonly>
+            <small class="text-muted">Auto-generated</small>
+          </div>
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" class="form-control" name="firstname" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" class="form-control" name="lastname" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="form-control" name="password" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="addVoter()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Voter</h4>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input type="hidden" id="edit_id">
+          <div class="form-group">
+            <label>Voter's ID</label>
+            <input type="text" class="form-control" id="edit_voters_id" readonly>
+          </div>
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" class="form-control" id="edit_firstname" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" class="form-control" id="edit_lastname" required>
+          </div>
+          <div class="form-group">
+            <label>Password (leave blank to keep current)</label>
+            <input type="password" class="form-control" id="edit_password">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="updateVoter()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Delete Voter</h4>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong id="delete_name"></strong>?</p>
+        <input type="hidden" id="delete_id">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" onclick="deleteVoter()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../bower_components/jquery/dist/jquery.min.js"></script>
+<script src="../bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="../bower_components/datatables.net/js/jquery.dataTables.min.js"></script>
+<script src="../bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
+<script src="../dist/js/adminlte.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/session.js"></script>
+<script src="../js/admin-utils.js"></script>
+
+<script>
+document.getElementById('navbar').innerHTML = getNavbarHTML();
+document.getElementById('sidebar').innerHTML = getSidebarHTML('voters');
+initializeAdminInfo();
+
+// Show add modal with generated voter ID
+$('#addModal').on('show.bs.modal', function() {
+    document.getElementById('add_voters_id').value = generateVoterID();
+});
+
+function loadVoters() {
+    const voters = storage.getVoters();
+    const tbody = document.querySelector('#votersTable tbody');
+    tbody.innerHTML = '';
+    
+    voters.forEach(voter => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${voter.voters_id}</td>
+            <td>${voter.firstname}</td>
+            <td>${voter.lastname}</td>
+            <td>********</td>
+            <td>
+                <button class="btn btn-success btn-sm btn-flat" onclick="editVoterModal(${voter.id})">
+                    <i class="fa fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-danger btn-sm btn-flat" onclick="deleteVoterModal(${voter.id})">
+                    <i class="fa fa-trash"></i> Delete
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    if ($.fn.DataTable.isDataTable('#votersTable')) {
+        $('#votersTable').DataTable().destroy();
+    }
+    $('#votersTable').DataTable();
+}
+
+function addVoter() {
+    const form = document.getElementById('addForm');
+    const formData = new FormData(form);
+    
+    const voter = {
+        voters_id: document.getElementById('add_voters_id').value,
+        firstname: formData.get('firstname'),
+        lastname: formData.get('lastname'),
+        password: formData.get('password'),
+        voted: false
+    };
+    
+    storage.addVoter(voter);
+    $('#addModal').modal('hide');
+    form.reset();
+    loadVoters();
+    showSuccess('Voter added successfully');
+}
+
+function editVoterModal(id) {
+    const voter = storage.getVoterById(id);
+    document.getElementById('edit_id').value = voter.id;
+    document.getElementById('edit_voters_id').value = voter.voters_id;
+    document.getElementById('edit_firstname').value = voter.firstname;
+    document.getElementById('edit_lastname').value = voter.lastname;
+    document.getElementById('edit_password').value = '';
+    $('#editModal').modal('show');
+}
+
+function updateVoter() {
+    const id = document.getElementById('edit_id').value;
+    const voter = storage.getVoterById(id);
+    const newPassword = document.getElementById('edit_password').value;
+    
+    const updatedData = {
+        firstname: document.getElementById('edit_firstname').value,
+        lastname: document.getElementById('edit_lastname').value
+    };
+    
+    if (newPassword) {
+        updatedData.password = newPassword;
+    }
+    
+    storage.updateVoter(id, updatedData);
+    $('#editModal').modal('hide');
+    loadVoters();
+    showSuccess('Voter updated successfully');
+}
+
+function deleteVoterModal(id) {
+    const voter = storage.getVoterById(id);
+    document.getElementById('delete_id').value = voter.id;
+    document.getElementById('delete_name').textContent = voter.firstname + ' ' + voter.lastname;
+    $('#deleteModal').modal('show');
+}
+
+function deleteVoter() {
+    const id = document.getElementById('delete_id').value;
+    storage.deleteVoter(id);
+    $('#deleteModal').modal('hide');
+    loadVoters();
+    showSuccess('Voter deleted successfully');
+}
+
+loadVoters();
+</script>
+
+</body>
+</html>
